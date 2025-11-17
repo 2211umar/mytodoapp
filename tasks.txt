@@ -1,0 +1,13 @@
+tasks
+-clean car
+-clean house
+-do home work 
+-eat
+-hello
+-chicken
+-fried
+-names
+-hello world
+-table tennis
+-eat
+-\n
