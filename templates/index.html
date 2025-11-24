@@ -1,35 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
 
-
 <head>
-
-
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My TODO App</title>
+    <!-- Tailwind CDN for quick styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
+<body class="bg-slate-50 min-h-screen text-slate-800">
+    <div class="max-w-4xl mx-auto p-6">
+        <header class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-4xl font-extrabold text-sky-600">My TODO App</h1>
+                <p class="text-sm text-slate-500">Organize tasks. Fast, responsive, and delightful.</p>
+            </div>
+            <div class="text-right">
+                <span id="task-count" class="inline-block bg-sky-100 text-sky-700 px-3 py-1 rounded-full text-sm">0</span>
+            </div>
+        </header>
 
-<body style="background-color: #f0f8ff;">
-    
-    <h1 style="font-size: 70px;text-align: center"> 
-        Welcome to my TODO app
-      
+        <main class="bg-white shadow rounded-lg p-6">
+            <section class="mb-4">
+                <form id="add-form" action="/add" method="post" class="flex gap-3">
+                    <input id="task-input" name="task_input_from_html" type="text" placeholder="What do you need to do?"
+                        class="flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-200" />
+                    <button type="submit" class="px-4 py-3 bg-sky-600 text-white rounded-lg hover:bg-sky-700">Add</button>
+                </form>
+            </section>
 
-    </h1>
-    <ol style="font-family: Georgia, 'Times New Roman', Times, serif; font-size: 20px;">
-        {% for task in tasks_all %}
-            <li>{{ task }}</li>
-        {% endfor %}
-    </ol>
+            <section class="flex items-center justify-between mb-4">
+                <div class="space-x-2">
+                    <button data-filter="all" class="filter-btn px-3 py-1 rounded-md bg-slate-100 text-sm">All</button>
+                    <button data-filter="active" class="filter-btn px-3 py-1 rounded-md text-sm">Active</button>
+                    <button data-filter="completed" class="filter-btn px-3 py-1 rounded-md text-sm">Completed</button>
+                </div>
+                <div class="flex items-center gap-3">
+                    <input id="search" type="search" placeholder="Search tasks" class="px-3 py-1 border rounded-md" />
+                    <form id="clear-completed-form" action="/clear_completed" method="post">
+                        <button type="submit" class="px-3 py-1 bg-red-100 text-red-700 rounded-md text-sm">Clear Completed</button>
+                    </form>
+                </div>
+            </section>
 
-    
-    <form action="add" method="post" style="margin-top: 20px; text-align: center;">
-        <input type="text" name="task" placeholder="Enter a new task" style="width: 300px; height: 30px; font-size: 16px;">
-        <input type="submit" value="Add Task" style="height: 36px; font-size: 16px;">
-    </form>
+            <ul id="tasks-list" class="space-y-2">
+                {% for task in tasks_all %}
+                <li data-id="{{ task.id }}" class="task-item flex items-center justify-between p-3 border rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <input class="toggle-complete" type="checkbox" {% if task.completed %}checked{% endif %} />
+                        <div class="task-text {% if task.completed %}line-through text-slate-400{% endif %}">{{ task.text }}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button class="edit-btn text-sky-600 hover:underline text-sm">Edit</button>
+                        <form class="remove-form" action="/remove/{{ task.id }}" method="post">
+                            <button type="submit" class="text-red-600 hover:underline text-sm">Remove</button>
+                        </form>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </main>
 
+        <!-- Edit Modal -->
+        <div id="edit-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center">
+            <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                <h3 class="text-lg font-semibold mb-3">Edit Task</h3>
+                <form id="edit-form" class="flex gap-3">
+                    <input id="edit-input" name="task_text" class="flex-1 px-3 py-2 border rounded-md" />
+                    <button type="submit" class="px-4 py-2 bg-sky-600 text-white rounded-md">Save</button>
+                    <button id="edit-cancel" type="button" class="px-3 py-2 border rounded-md">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
 </body>
-
-
-</html>
 
 </html>
